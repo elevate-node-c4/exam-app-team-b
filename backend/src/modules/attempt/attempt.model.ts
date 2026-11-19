@@ -130,5 +130,3 @@ export const QuizAttemptModel = model<QuizAttemptDocument>(
   "QuizAttempt",
   quizAttemptSchema,
 );
-
-// abdo
