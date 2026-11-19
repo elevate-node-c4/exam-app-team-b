@@ -39,3 +39,4 @@ seedAdmin()
     void disconnectDatabase();
   });
 
+// run this file by npx tsx src/scripts/seed-admin.ts
