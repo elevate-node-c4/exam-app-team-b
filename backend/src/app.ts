@@ -9,6 +9,7 @@ import {
 } from "./common/middlewares/global-error-handler";
 import { healthRouter } from "./common/telemetry/health.routes";
 import { env } from "./config/env";
+import { attemptRouter } from "./modules/attempt/attempt.routes";
 
 const AUTH_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const AUTH_RATE_LIMIT_MAX_REQUESTS = 100;
@@ -42,6 +43,7 @@ export function createApp(): express.Express {
 
   const apiV1Router = Router();
   apiV1Router.use("/health", healthRouter);
+  apiV1Router.use(attemptRouter);
   apiV1Router.use("/auth", authRateLimiter);
 
   app.use("/api/v1", apiV1Router);
