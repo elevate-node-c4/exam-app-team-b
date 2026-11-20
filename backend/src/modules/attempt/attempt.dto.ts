@@ -13,7 +13,6 @@ export const submitAttemptBodySchema = z
           })
           .strip(),
       )
-      .min(1)
       .superRefine((answers, ctx) => {
         const seenQuestionIds = new Set<string>();
 

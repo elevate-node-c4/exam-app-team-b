@@ -85,6 +85,8 @@ export class AttemptService {
     attemptId: string,
     answers: AttemptAnswerSubdocument[],
   ) {
+    const submittedAt = new Date();
+
     // step: find attempt owned by student
     const attempt = await attemptRepository.findOwnedAttempt(
       attemptId,
@@ -103,24 +105,20 @@ export class AttemptService {
       );
     }
 
-    // step: claim attempt atomically
-    const claimedAttempt = await attemptRepository.claimAttemptForSubmission(
-      attemptId,
-      studentId,
-    );
-
-    if (!claimedAttempt) {
-      throw new ConflictError(
-        "Attempt has already been submitted",
-        "ATTEMPT_ALREADY_SUBMITTED",
-      );
-    }
-
     // step: check submission deadline and grace period
-    const submittedAt = new Date();
     const gracePeriodMs = 10_000;
 
     if (submittedAt.getTime() > attempt.expiresAt.getTime() + gracePeriodMs) {
+      const claimedAttempt =
+        await attemptRepository.claimAttemptForSubmission(attemptId, studentId);
+
+      if (!claimedAttempt) {
+        throw new ConflictError(
+          "Attempt has already been submitted",
+          "ATTEMPT_ALREADY_SUBMITTED",
+        );
+      }
+
       const expiredAttempt = await attemptRepository.expireAttempt(
         attemptId,
         studentId,
@@ -169,6 +167,19 @@ export class AttemptService {
         selectedOptionIds: [...new Set(answer.selectedOptionIds)],
       };
     });
+
+    // step: claim attempt atomically
+    const claimedAttempt = await attemptRepository.claimAttemptForSubmission(
+      attemptId,
+      studentId,
+    );
+
+    if (!claimedAttempt) {
+      throw new ConflictError(
+        "Attempt has already been submitted",
+        "ATTEMPT_ALREADY_SUBMITTED",
+      );
+    }
 
     // step: calculate score
     const score = calculateScore(

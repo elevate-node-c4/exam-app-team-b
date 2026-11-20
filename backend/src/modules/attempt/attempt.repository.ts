@@ -80,7 +80,7 @@ export class MongooseAttemptRepository implements AttemptRepository {
       return [];
     }
 
-    return QuestionModel.find({ quizId }).exec();
+    return QuestionModel.find({ quizId }).sort({ _id: 1 }).exec();
   }
 
   public async createAttempt(
