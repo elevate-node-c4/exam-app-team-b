@@ -7,7 +7,6 @@ import {
 
 export const ATTEMPT_STATUSES = [
   "IN_PROGRESS",
-  "SUBMITTING",
   "SUBMITTED",
   "EXPIRED",
 ] as const;

@@ -43,10 +43,6 @@ export interface AttemptRepository {
     attemptId: string,
     studentId: string,
   ): Promise<(QuizAttemptDocument & { _id: Types.ObjectId }) | null>;
-  claimAttemptForSubmission(
-    attemptId: string,
-    studentId: string,
-  ): Promise<(QuizAttemptDocument & { _id: Types.ObjectId }) | null>;
   saveSubmittedAttempt(
     attemptId: string,
     studentId: string,
@@ -128,30 +124,6 @@ export class MongooseAttemptRepository implements AttemptRepository {
     }).exec();
   }
 
-  public async claimAttemptForSubmission(
-    attemptId: string,
-    studentId: string,
-  ): Promise<(QuizAttemptDocument & { _id: Types.ObjectId }) | null> {
-    if (
-      !Types.ObjectId.isValid(attemptId) ||
-      !Types.ObjectId.isValid(studentId)
-    ) {
-      return null;
-    }
-
-    return QuizAttemptModel.findOneAndUpdate(
-      {
-        _id: attemptId,
-        studentId,
-        status: "IN_PROGRESS",
-      },
-      {
-        $set: { status: "SUBMITTING" },
-      },
-      { new: true },
-    ).exec();
-  }
-
   public async saveSubmittedAttempt(
     attemptId: string,
     studentId: string,
@@ -161,7 +133,7 @@ export class MongooseAttemptRepository implements AttemptRepository {
       {
         _id: attemptId,
         studentId,
-        status: "SUBMITTING",
+        status: "IN_PROGRESS",
       },
       {
         $set: {
@@ -190,7 +162,7 @@ export class MongooseAttemptRepository implements AttemptRepository {
       {
         _id: attemptId,
         studentId,
-        status: "SUBMITTING",
+        status: "IN_PROGRESS",
       },
       {
         $set: {

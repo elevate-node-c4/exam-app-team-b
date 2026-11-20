@@ -109,16 +109,6 @@ export class AttemptService {
     const gracePeriodMs = 10_000;
 
     if (submittedAt.getTime() > attempt.expiresAt.getTime() + gracePeriodMs) {
-      const claimedAttempt =
-        await attemptRepository.claimAttemptForSubmission(attemptId, studentId);
-
-      if (!claimedAttempt) {
-        throw new ConflictError(
-          "Attempt has already been submitted",
-          "ATTEMPT_ALREADY_SUBMITTED",
-        );
-      }
-
       const expiredAttempt = await attemptRepository.expireAttempt(
         attemptId,
         studentId,
@@ -127,8 +117,8 @@ export class AttemptService {
 
       if (!expiredAttempt) {
         throw new ConflictError(
-          "Attempt could not be marked as expired",
-          "ATTEMPT_STATE_CHANGED",
+          "Attempt has already been submitted",
+          "ATTEMPT_ALREADY_SUBMITTED",
         );
       }
 
@@ -168,19 +158,6 @@ export class AttemptService {
       };
     });
 
-    // step: claim attempt atomically
-    const claimedAttempt = await attemptRepository.claimAttemptForSubmission(
-      attemptId,
-      studentId,
-    );
-
-    if (!claimedAttempt) {
-      throw new ConflictError(
-        "Attempt has already been submitted",
-        "ATTEMPT_ALREADY_SUBMITTED",
-      );
-    }
-
     // step: calculate score
     const score = calculateScore(
       attempt.questionsSnapshot,
@@ -219,8 +196,8 @@ export class AttemptService {
 
     if (!submittedAttempt) {
       throw new ConflictError(
-        "Attempt could not be submitted",
-        "ATTEMPT_STATE_CHANGED",
+        "Attempt has already been submitted",
+        "ATTEMPT_ALREADY_SUBMITTED",
       );
     }
 
