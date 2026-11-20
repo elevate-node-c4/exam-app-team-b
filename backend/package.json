@@ -10,10 +10,10 @@
     "prebuild": "npm run type-check",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "jest"
+    "test": "jest",
+    "seed:admin": "tsx src/scripts/seed-admin.ts"
   },
   "dependencies": {
-    "@types/mongoose-paginate": "^5.0.16",
     "bcrypt": "^5.1.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@types/bcrypt": "^5.0.2",
+    "@types/mongoose-paginate": "^5.0.16",
     "@types/cookie-parser": "^1.4.7",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
