@@ -13,13 +13,17 @@ export interface SuccessEnvelope<T> {
   meta?: PaginationMeta;
 }
 
+/** Sends the canonical success envelope: { success: true, data, meta? } */
 export function sendSuccess<T>(
   res: Response,
   statusCode: number,
   data: T,
   meta?: PaginationMeta,
-): Response {
-  const payload: SuccessEnvelope<T> =
-    meta === undefined ? { success: true, data } : { success: true, data, meta };
-  return res.status(statusCode).json(payload);
+): void {
+  const body: SuccessEnvelope<T> = {
+    success: true,
+    data,
+    ...(meta ? { meta } : {}),
+  };
+  res.status(statusCode).json(body);
 }
