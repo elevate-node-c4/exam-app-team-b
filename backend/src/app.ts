@@ -8,8 +8,10 @@ import {
   notFoundHandler,
 } from "./common/middlewares/global-error-handler";
 import { env } from "./config/env";
+
 import { healthRouter } from "./common/telemetry/health.routes";
 import { authRouter } from "./modules/auth/auth.routes";
+import { attemptRouter } from "./modules/attempt/attempt.routes";
 
 export function createApp(): express.Express {
   const app = express();
@@ -29,7 +31,7 @@ export function createApp(): express.Express {
   apiV1Router.use("/health", healthRouter);
   apiV1Router.use("/auth", authRouter);
   apiV1Router.use("/", quizRouter);
-
+  apiV1Router.use(attemptRouter);
   app.use("/api/v1", apiV1Router);
 
   app.use(notFoundHandler);
