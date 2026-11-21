@@ -52,16 +52,6 @@ async function shutdown(signal: string): Promise<void> {
 async function bootstrap(): Promise<void> {
   enableEventLoopMonitor();
 
-  // if (env.ADMIN_BOOTSTRAP_EMAIL && env.ADMIN_BOOTSTRAP_PASSWORD) {
-  //   await authService.bootstrapAdmin(
-  //     env.ADMIN_BOOTSTRAP_EMAIL,
-  //     env.ADMIN_BOOTSTRAP_PASSWORD,
-  //   );
-  //   console.info(
-  //     `[Auth] Admin bootstrap verified for ${env.ADMIN_BOOTSTRAP_EMAIL}.`,
-  //   );
-  // }
-
   const app = createApp();
   httpServer = app.listen(env.PORT, () => {
     console.info(`[Server] Listening on port ${env.PORT} (${env.NODE_ENV})`);

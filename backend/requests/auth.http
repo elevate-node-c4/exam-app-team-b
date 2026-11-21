@@ -1,0 +1,120 @@
+@baseUrl = http://localhost:3000/api/v1
+@json = application/json
+
+### =====================================================================
+### AUTH MODULE — REGISTER (Mission 1)
+### =====================================================================
+
+### 1. Register — Happy path (normalizes email, ignores client role: "admin")
+# @name registerStudent
+POST {{baseUrl}}/auth/register
+Content-Type: {{json}}
+
+{
+  "firstName": "Ali",
+  "lastName": "Hassan",
+  "email": "  ALI@Example.com ",
+  "password": "Passw0rd1",
+  "confirmPassword": "Passw0rd1",
+  "phone": "+201001234567",
+  "role": "admin"
+}
+
+### 2. Register — Duplicate email (409 EMAIL_ALREADY_EXISTS)
+POST {{baseUrl}}/auth/register
+Content-Type: {{json}}
+
+{
+  "firstName": "Ali",
+  "lastName": "Hassan",
+  "email": "ali@example.com",
+  "password": "Passw0rd1",
+  "confirmPassword": "Passw0rd1"
+}
+
+### 3. Register — Weak password + confirmPassword mismatch (400 VALIDATION_ERROR)
+POST {{baseUrl}}/auth/register
+Content-Type: {{json}}
+
+{
+  "firstName": "Ali",
+  "lastName": "Hassan",
+  "email": "weak@example.com",
+  "password": "abc",
+  "confirmPassword": "abd"
+}
+
+### 4. Register — Missing required fields (400 VALIDATION_ERROR)
+POST {{baseUrl}}/auth/register
+Content-Type: {{json}}
+
+{
+  "email": "not-an-email"
+}
+
+### 5. Register — Malformed JSON body (400 INVALID_JSON)
+POST {{baseUrl}}/auth/register
+Content-Type: {{json}}
+
+{bad json}
+
+
+### =====================================================================
+### AUTH MODULE — LOGIN (Mission 3)
+### =====================================================================
+
+### 6. Login — Happy path (200 OK + HttpOnly cookie + accessToken)
+# @name loginStudent
+POST {{baseUrl}}/auth/login
+Content-Type: {{json}}
+
+{
+  "email": "ali@example.com",
+  "password": "Passw0rd1"
+}
+
+### 7. Login — Wrong password (401 INVALID_CREDENTIALS)
+POST {{baseUrl}}/auth/login
+Content-Type: {{json}}
+
+{
+  "email": "ali@example.com",
+  "password": "WrongPassword1"
+}
+
+### 8. Login — Unknown email (MUST return the exact same 401 INVALID_CREDENTIALS)
+POST {{baseUrl}}/auth/login
+Content-Type: {{json}}
+
+{
+  "email": "nobody@example.com",
+  "password": "Passw0rd1"
+}
+
+### 9. Login — Missing password (400 VALIDATION_ERROR)
+POST {{baseUrl}}/auth/login
+Content-Type: {{json}}
+
+{
+  "email": "ali@example.com",
+  "password": ""
+}
+### =====================================================================
+### AUTH MODULE — SESSION: /me & /logout (Mission 4)
+### =====================================================================
+### Tip: Run #6 (loginStudent) first so {{loginStudent.response.body.data.accessToken}} is populated.
+
+### 10. Get Current User — Valid token (200 OK)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{loginStudent.response.body.data.accessToken}}
+
+### 11. Get Current User — Missing token (401 MISSING_TOKEN)
+GET {{baseUrl}}/auth/me
+
+### 12. Logout — Revokes session via tokenVersion++ and clears HttpOnly cookie (200 OK)
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{ loginStudent.response.body.data.accessToken }}
+
+### 13. Get Current User — Re-run with the OLD token after #12 (401 TOKEN_REVOKED)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{ loginStudent.response.body.data.accessToken }}

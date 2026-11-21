@@ -11,23 +11,27 @@ async function seedAdmin(): Promise<void> {
       "ADMIN_BOOTSTRAP_EMAIL and ADMIN_BOOTSTRAP_PASSWORD must be set in .env",
     );
   }
-
+  const normalizedEmail = email.trim().toLowerCase();
   await connectDatabase(env.MONGO_URI);
-
-  const existing = await UserModel.findOne({ email: email.toLowerCase() });
+  const existing = await UserModel.findOne({ email: normalizedEmail });
   if (existing) {
-    console.info(`[Seed] Admin already exists: ${email}`);
+    if (existing.role !== "admin") {
+      console.warn(
+        `[Seed] User ${normalizedEmail} already exists with role "${existing.role}" (not modified).`,
+      );
+    } else {
+      console.info(`[Seed] Admin already exists: ${normalizedEmail}`);
+    }
     return;
   }
-
   await UserModel.create({
     firstName: "Admin",
     lastName: "User",
-    email,
+    email: normalizedEmail,
     password: await bcrypt.hash(password, 10),
     role: "admin",
   });
-  console.info(`[Seed] Admin created: ${email}`);
+  console.info(`[Seed] Admin created: ${normalizedEmail}`);
 }
 
 seedAdmin()
@@ -38,5 +42,3 @@ seedAdmin()
   .finally(() => {
     void disconnectDatabase();
   });
-
-// run this file by npx tsx src/scripts/seed-admin.ts
