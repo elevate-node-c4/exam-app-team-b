@@ -2,6 +2,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { Router } from "express";
 import helmet from "helmet";
+import quizRouter from "./modules/quiz/quiz.routes";
 import {
   globalErrorHandler,
   notFoundHandler,
@@ -24,10 +25,13 @@ export function createApp(): express.Express {
   app.use(cookieParser());
 
   const apiV1Router = Router();
+
   apiV1Router.use("/health", healthRouter);
   apiV1Router.use("/auth", authRouter);
+  apiV1Router.use("/", quizRouter);
 
   app.use("/api/v1", apiV1Router);
+
   app.use(notFoundHandler);
   app.use(globalErrorHandler);
 
