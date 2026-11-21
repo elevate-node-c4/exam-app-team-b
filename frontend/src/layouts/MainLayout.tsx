@@ -3,9 +3,9 @@ import Sidebar from "../components/sidebar/Sidebar";
 
 export default function MainLayout() {
   return (
-    <div dir="rtl" className="flex flex-row min-h-screen bg-[#f0f4f3]">
+    <div className="flex min-h-screen bg-[#FBF9F9]">
       <Sidebar />
-      <main className="flex-1 min-w-0">
+      <main className="min-w-0 flex-1 px-6 py-8 lg:px-12">
         <Outlet />
       </main>
     </div>
