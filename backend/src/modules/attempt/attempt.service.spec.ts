@@ -24,6 +24,7 @@ function makeQuiz(): QuizDocument & { _id: Types.ObjectId } {
     passingScorePercentage: 50,
     instructions: [],
     isPublished: true,
+    isArchived: false,
     questionsCount: 1,
     totalPoints: 2,
     createdAt: new Date(),
