@@ -1,5 +1,6 @@
 import type { Server } from "node:http";
 import { createApp } from "./app";
+import { analyticsWorkerManager } from "./common/workers/analytics-worker.manager";
 import {
   disableEventLoopMonitor,
   enableEventLoopMonitor,
@@ -37,6 +38,7 @@ async function shutdown(signal: string): Promise<void> {
         });
       });
     }
+    await analyticsWorkerManager.terminate();
 
     disableEventLoopMonitor();
     await disconnectDatabase();
@@ -51,6 +53,7 @@ async function shutdown(signal: string): Promise<void> {
 
 async function bootstrap(): Promise<void> {
   enableEventLoopMonitor();
+  analyticsWorkerManager.start();
 
   const app = createApp();
   httpServer = app.listen(env.PORT, () => {

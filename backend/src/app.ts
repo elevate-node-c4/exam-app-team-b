@@ -13,6 +13,7 @@ import { healthRouter } from "./common/telemetry/health.routes";
 import { authRouter } from "./modules/auth/auth.routes";
 import { attemptRouter } from "./modules/attempt/attempt.routes";
 import  diplomaRouter  from "./modules/diploma/diploma.route";
+import { dashboardRouter } from "./modules/dashboard/dashboard.routes";
 
 export function createApp(): express.Express {
   const app = express();
@@ -33,6 +34,7 @@ export function createApp(): express.Express {
   apiV1Router.use("/auth", authRouter);
   apiV1Router.use("/", quizRouter);
   apiV1Router.use(attemptRouter);
+  apiV1Router.use(dashboardRouter);
   apiV1Router.use("/diplomas", diplomaRouter);
   app.use("/api/v1", apiV1Router);
 

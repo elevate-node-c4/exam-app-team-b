@@ -1,0 +1,32 @@
+@baseUrl = http://localhost:3000/api/v1
+@json = application/json
+# Paste tokens from POST /auth/login (student + admin)
+@studentToken = PASTE_STUDENT_TOKEN
+@adminToken = PASTE_ADMIN_TOKEN
+@quizId = PASTE_QUIZ_ID
+
+### 1. Student dashboard KPIs (200)
+GET {{baseUrl}}/dashboard/me
+Authorization: Bearer {{studentToken}}
+
+### 2. Quiz history, page 1 (200 + meta)
+GET {{baseUrl}}/dashboard/history?page=1&limit=10
+Authorization: Bearer {{studentToken}}
+
+### 3. History with invalid page (400 VALIDATION_ERROR)
+GET {{baseUrl}}/dashboard/history?page=0&limit=1000
+Authorization: Bearer {{studentToken}}
+
+### 4. Admin analytics (200)
+GET {{baseUrl}}/admin/quizzes/{{quizId}}/analytics
+Authorization: Bearer {{adminToken}}
+
+### 5. Student calling the admin route (403 FORBIDDEN)
+GET {{baseUrl}}/admin/quizzes/{{quizId}}/analytics
+Authorization: Bearer {{studentToken}}
+
+### 6. No token (401)
+GET {{baseUrl}}/dashboard/me
+
+### 7. Health (event-loop lag)
+GET {{baseUrl}}/health
