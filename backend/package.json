@@ -11,7 +11,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "test": "jest",
-    "seed:admin": "tsx src/scripts/seed-admin.ts"
+    "seed:admin": "tsx src/scripts/seed-admin.ts",
+    "seed:quiz": "tsx src/scripts/seed-quiz.ts"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
